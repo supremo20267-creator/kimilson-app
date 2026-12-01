@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - projeto.zip
+      - .github/workflows/apk.yml
 permissions:
   contents: write
 jobs:
@@ -19,7 +20,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
       - run: npm install --no-audit --no-fund
       - run: cd www/nodejs && npm install --omit=dev --no-audit --no-fund
       - run: npx cap add android

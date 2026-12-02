@@ -23,22 +23,22 @@ jobs:
       - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
       - run: npm install --no-audit --no-fund
       - run: cd www/nodejs && npm install --omit=dev --no-audit --no-fund
-      - run: npx cap add android
-      - run: python3 patch/patch_android.py
-      - run: npx cap sync android
       - name: Montar APK
         run: |
-          cd android && chmod +x gradlew
-          if ! ./gradlew assembleDebug --no-daemon; then
-            echo "Falhou com yt-dlp. A tentar sem yt-dlp..."
-            cd ..
+          ok=0
+          for V in "0 jama" "1 jama" "0 mrl" "1 mrl" "1 none"; do
+            set -- $V
+            echo "=== Tentativa: SEM_YT=$1 FFKIT=$2 ==="
             rm -rf android
             npx cap add android
-            SEM_YT=1 python3 patch/patch_android.py
+            SEM_YT=$1 FFKIT=$2 python3 patch/patch_android.py
             npx cap sync android
-            cd android && chmod +x gradlew
-            ./gradlew assembleDebug --no-daemon
-          fi
+            if (cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon); then
+              ok=1
+              break
+            fi
+          done
+          test $ok = 1
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
